@@ -9,29 +9,29 @@
 > 该表中获取数据，表中有RoleId这么一个字段，这个字段是外键关联的是Role表，那么这样在用户实现登录的情况下就能获知该用户的角
 > 色，也可以说是其所拥有的权限级别。接着通过角色与菜单中间表的巧妙设计不难获得该角色所对应的菜单。
 
-                               `List<Menu> uList = menudao.getMenusByRoleId(u.getRoleId());`
+                               List<Menu> uList = menudao.getMenusByRoleId(u.getRoleId());
 				
-				`//<父菜单对象，父菜单对应下的子菜单集合>`
-				`Map<Menu,List<Menu>> map = new TreeMap<Menu,List<Menu>>();`
-				`//装父菜单的临时map<父菜单ID,父菜单对象>`
-				`Map<Long,Menu> temp = new HashMap<Long,Menu>();`
-				`for (Menu menu : uList) {`
-					`if(menu.getMlevel()==1){//一级菜单`
-						`//System.out.println(menu);`
-						`temp.put(menu.getId(),menu);`
-						`map.put(menu,new ArrayList<Menu>());`
-					`}`
-				`}`
+				//<父菜单对象，父菜单对应下的子菜单集合>
+				Map<Menu,List<Menu>> map = new TreeMap<Menu,List<Menu>>();
+				//装父菜单的临时map<父菜单ID,父菜单对象>
+				Map<Long,Menu> temp = new HashMap<Long,Menu>();
+				for (Menu menu : uList) {
+					if(menu.getMlevel()==1){//一级菜单
+						//System.out.println(menu);
+						temp.put(menu.getId(),menu);
+						map.put(menu,new ArrayList<Menu>());
+					}
+				}
 				
-				`for (Menu menu : uList) {`
-					`if(menu.getMlevel()==2){`
-						`Menu pm = temp.get(menu.getPid());//父菜单对象`
-						`List<Menu> sList = map.get(pm);//根据父菜单对象获取装它对应子菜单的集合`
-						`if(sList!=null){`
-							`sList.add(menu);`
-						`}`
-					`}`
-				`}`
+				for (Menu menu : uList) {
+					if(menu.getMlevel()==2){
+						Menu pm = temp.get(menu.getPid());//父菜单对象
+						List<Menu> sList = map.get(pm);//根据父菜单对象获取装它对应子菜单的集合
+						if(sList!=null){
+							sList.add(menu);
+						}
+					}
+				}
 
 ###     --权限分配
 
@@ -41,46 +41,46 @@
 > 权限的具体展示再页面中是以树状图显示，如何去实现的，则是先将所有的菜单获取，再将该角色所拥有的菜单获取，两个数据均存放在 
 > list中，还需提一嘴的是POJO中增加一个Checked，通过比较，重复的则为选中，反之则未选中。
 	  
-	 ` List<Long> menuIds = new ArrayList<Long>();`
-		`for (Menu m : list2) {`
-			`menuIds.add(m.getId());`
-		`}`
-		`// 在角色拥有的菜单权限上做标记`
-		`for (Menu o : list1) {`
-			`if (menuIds.contains(o.getId())) {`
-				`o.setChecked(true);`
-			`} else {`
-				`o.setChecked(false);`
-			`}`
-		`}`
+	 List<Long> menuIds = new ArrayList<Long>();
+		for (Menu m : list2) {
+			menuIds.add(m.getId());
+		}
+		// 在角色拥有的菜单权限上做标记
+		for (Menu o : list1) {
+			if (menuIds.contains(o.getId())) {
+				o.setChecked(true);
+			} else {
+				o.setChecked(false);
+			}
+		}
 
 > 权限分配的更新操作与显示有着异曲同工之处，更改后的记录与实际的记录做比对，更改的部分则做数据库的更新。
 
-                `List<String> menuIds = new ArrayList<String>();`
-		`for (Menu m : list) {`
-			`menuIds.add(m.getId() + "");`
-		`}`
-		`int i = 0;`
-		`try {`
-			`// 新的菜单ID串(1,2,3,4,5,6)`
-			`String ms = getMenuIds();`
-			`// 新增的菜单选项`
-			`for (String menuId : ms.split(",")) {`
-				`if (!"".equals(menuId) && !menuIds.contains(menuId)) {//`
-					`roledao.addRole2Menu(obj.getId(),`
-							`Long.parseLong(menuId));`
-				`}`
-			`}`
-			`// 删除的菜单选项`
-			`List<String> menuList = Arrays.asList(ms.split(","));`
-			`for (String menuId : menuIds) {`
-				`if (menuId != null && !menuList.contains(menuId)) {//`
-					`roledao.deleteRole2Menu(obj.getId(),`
-							`Long.parseLong(menuId));`
-				`}`
-			`}`
-			`i = 1;`
-		`}`
+                List<String> menuIds = new ArrayList<String>();
+		for (Menu m : list) {
+			menuIds.add(m.getId() + "");
+		}
+		int i = 0;
+		try {
+			// 新的菜单ID串(1,2,3,4,5,6)
+			String ms = getMenuIds();
+			// 新增的菜单选项
+			for (String menuId : ms.split(",")) {
+				if (!"".equals(menuId) && !menuIds.contains(menuId)) {
+					roledao.addRole2Menu(obj.getId(),
+							Long.parseLong(menuId));
+				}
+			}
+		        // 删除的菜单选项
+			List<String> menuList = Arrays.asList(ms.split(","));
+			for (String menuId : menuIds) {
+				if (menuId != null && !menuList.contains(menuId)) {
+					roledao.deleteRole2Menu(obj.getId(),
+							Long.parseLong(menuId));
+				}
+			}
+			i = 1;
+		}
 	
 ###     --字典表的设计与用途
 
@@ -90,25 +90,25 @@
 > 再后台代码中将这个表中的数据放在List中，<Key,Value>的键值非常适合视图上的展示以及传值。视图可以通过Spring标签库进行处理， 
 > 也可通过其他形式（JSTL或者自定义标签）做处理。
 
-                `Map<String,Object> param = new HashMap<>();`
-		`param.put("useFlag",1);`
-		`List<Dict> list = dictDao.list(param);`
-		`//<字典名称,<字典key,字典value>>`
-		`Map<String,Map<String,String>> allMap = `
-		`new HashMap<String, Map<String,String>>();`
-		`// 循环字典列表，按照字典名称对所有字典进行分类`
-		`for (Dict d : list) {`
-			`String name = d.getName();`
-			`Map<String, String> m = allMap.get(name);`
-			`if (m != null) {`
-				`m.put(d.getDkey(), d.getDval());`
-			`} else {`
-				`// 有顺序的map`
-				`m = new LinkedHashMap<String, String>();`
-				`m.put(d.getDkey(), d.getDval());`
-				`allMap.put(name, m);`
-			`}`
-		`}`
+                Map<String,Object> param = new HashMap<>();
+		param.put("useFlag",1);
+		List<Dict> list = dictDao.list(param);
+		//<字典名称,<字典key,字典value>>
+		Map<String,Map<String,String>> allMap = 
+		new HashMap<String, Map<String,String>>();
+		// 循环字典列表，按照字典名称对所有字典进行分类
+		for (Dict d : list) {
+			String name = d.getName();
+			Map<String, String> m = allMap.get(name);
+			if (m != null) {
+				m.put(d.getDkey(), d.getDval());
+			} else {
+				// 有顺序的map
+				m = new LinkedHashMap<String, String>();
+				m.put(d.getDkey(), d.getDval());
+				allMap.put(name, m);
+			}
+		}
 
 ###     --系统初始化
 
